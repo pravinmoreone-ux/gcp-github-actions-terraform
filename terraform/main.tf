@@ -19,5 +19,17 @@ resource "google_compute_subnetwork" "subnet" {
   }
 }
 
+resource "google_compute_firewall" "deny_all_ingress" {
+  name        = "devsecops-deny-all-ingress"
+  description = "Deny all inbound traffic by default"
+  network     = google_compute_network.vpc.name
+  direction   = "INGRESS"
+  priority    = 1000
 
+  source_ranges = ["0.0.0.0/0"]
+
+  deny {
+    protocol = "all"
+  }
+}
 
