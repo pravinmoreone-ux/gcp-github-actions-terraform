@@ -53,4 +53,4 @@ jobs:
 
       # Step 7: Scan Terraform code for security issues
       - name: Checkov Security Scan
-        run: checkov -d . --framework terraform --soft-fail
+        run: checkov -d . --framework terraform
