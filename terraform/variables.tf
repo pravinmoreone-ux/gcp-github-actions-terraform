@@ -1,20 +1,19 @@
-
 variable "project_id" {
   description = "GCP project ID"
   type        = string
-  default     = "qwiklabs-gcp-03-4b6bc15c1564"
+  default     = "qwiklabs-gcp-02-76e5bc1f36d5"
 }
 
 variable "region" {
   description = "GCP region"
   type        = string
-  default     = "us-central1"
+  default     = "us-east1"
 }
 
 variable "zone" {
   description = "GCP zone"
   type        = string
-  default     = "us-central1-a"
+  default     = "us-east1-b"
 }
 
 variable "network_name" {
