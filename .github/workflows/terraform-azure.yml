@@ -1,18 +1,18 @@
-name: "Terraform GCP CI/CD Pipeline"
+name: "Terraform Azure CI/CD Pipeline"
 
 on:
   push:
     branches:
       - main
     paths:
-      - "terraform/**"
-      - ".github/workflows/terraform.yml"
+      - "terraform/azure/**"
+      - ".github/workflows/terraform-azure.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "terraform/**"
-      - ".github/workflows/terraform.yml"
+      - "terraform/azure/**"
+      - ".github/workflows/terraform-azure.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,16 +20,16 @@ permissions:
   id-token: write
 
 concurrency:
-  group: terraform-${{ github.ref }}
+  group: terraform-azure-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   validate:
-    name: "1. Lint & Security Scan"
+    name: "1. Azure Lint & Security Scan"
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: terraform
+        working-directory: terraform/azure
 
     steps:
       - name: Checkout Code
@@ -57,22 +57,23 @@ jobs:
         run: checkov -d . --framework terraform --compact --quiet --soft-fail
 
   plan:
-    name: "2. Terraform Plan"
+    name: "2. Azure Terraform Plan"
     needs: validate
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: terraform
+        working-directory: terraform/azure
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
         with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -80,36 +81,42 @@ jobs:
           terraform_version: "1.9.0"
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -backend=false # Switch to 'terraform init' after enabling remote backend.tf
 
       - name: Terraform Plan
         run: terraform plan -no-color -out=tfplan
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: "true"
 
       - name: Upload Plan Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tfplan
-          path: terraform/tfplan
+          name: azure-tfplan
+          path: terraform/azure/tfplan
           retention-days: 1
 
   apply:
-    name: "3. Terraform Apply"
+    name: "3. Azure Terraform Apply"
     needs: plan
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: terraform
+        working-directory: terraform/azure
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
         with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -117,13 +124,18 @@ jobs:
           terraform_version: "1.9.0"
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -backend=false
 
       - name: Download Plan Artifact
         uses: actions/download-artifact@v4
         with:
-          name: tfplan
-          path: terraform
+          name: azure-tfplan
+          path: terraform/azure
 
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: "true"
