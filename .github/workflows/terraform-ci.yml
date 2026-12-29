@@ -1,13 +1,13 @@
 name: "IaC Security & CI Pipeline"
 
 on:
-  push:
+  pull_request:
     branches:
       - main
     paths:
       - "terraform/**"
       - ".github/workflows/terraform-ci.yml"
-  pull_request:
+  push:
     branches:
       - main
     paths:
@@ -21,121 +21,13 @@ permissions:
   pull-requests: write
   security-events: write
 
-concurrency:
-  group: terraform-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  secrets-scan:
-    name: "1. Secrets Detection (Gitleaks)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  security-scan:
-    name: "2. Checkov SAST & SARIF Report"
-    needs: secrets-scan
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Checkov
-        run: |
-          python -m pip install --upgrade pip
-          pip install checkov
-
-      - name: Run Checkov with SARIF Output
-        run: |
-          checkov -d . --framework terraform -o sarif --output-file-path . || true
-
-      - name: Upload SARIF Report to GitHub Code Scanning
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: terraform/gcp/results_sarif.sarif
-          category: Checkov-IaC-Analysis
-
-      - name: Upload Raw SARIF Artifact
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: checkov-sarif-report
-          path: terraform/gcp/results_sarif.sarif
-          retention-days: 7
-
-  validate:
-    name: "3. Terraform Lint & Validate"
-    needs: security-scan
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.0"
-
-      - name: Format Check
-        run: terraform fmt -check -recursive
-
-      - name: Validate
-        run: |
-          terraform init -backend=false
-          terraform validate
-
-  plan-dev:
-    name: "4. Dev Terraform Plan"
-    needs: validate
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.0"
-
-      - name: Terraform Init
-        run: terraform init -backend-config=environments/dev/backend.tfvars
-
-      - name: Terraform Plan
-        id: plan
-        run: terraform plan -no-color -var-file=environments/dev/terraform.tfvars -out=dev.tfplan
-
-      - name: Upload Plan Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dev-tfplan
-          path: terraform/gcp/dev.tfplan
-          retention-days: 5
+  # ============================================================================
+  # Mandatory Centralized Security Gate (Calls central-compliance-pipeline repo)
+  # ============================================================================
+  mandatory-compliance-gate:
+    name: "Central Compliance Gate"
+    uses: pravinmoreone-ux/central-compliance-pipeline/.github/workflows/reusable-compliance-gate.yml@main
+    with:
+      working-directory: "terraform/gcp"
+      terraform-version: "1.9.0"
