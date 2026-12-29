@@ -14,3 +14,18 @@ resource "google_storage_bucket" "demo_insecure_bucket" {
   force_destroy = true
   # Missing uniform_bucket_level_access = true (triggers CKV_GCP_29)
 }
+
+# Intentional violation: Missing encryption and uniform access
+resource "google_storage_bucket" "unsecured_bucket" {
+  name          = "test-unsecured-demo-bucket-12345"
+  location      = "US"
+  force_destroy = true
+  # uniform_bucket_level_access is intentionally missing
+}
+
+# Test resource: triggers Checkov rule CKV_GCP_29 (missing uniform_bucket_level_access)
+resource "google_storage_bucket" "test_unsecured_bucket" {
+  name          = "test-demo-audit-bucket-99"
+  location      = "US"
+  force_destroy = true
+}
