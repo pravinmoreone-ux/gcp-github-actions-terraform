@@ -1,0 +1,5 @@
+environment  = "dev"
+network_name = "dev-vpc"
+subnet_cidr  = "10.10.0.0/24"
+region       = "us-east1"
+zone         = "us-east1-b"

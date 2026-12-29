@@ -1,3 +1,9 @@
+variable "environment" {
+  description = "Deployment environment (dev, stage, prod)"
+  type        = string
+  default     = "dev"
+}
+
 variable "project_id" {
   description = "GCP project ID"
   type        = string
@@ -20,4 +26,10 @@ variable "network_name" {
   description = "VPC network name"
   type        = string
   default     = "devsecops-vpc"
+}
+
+variable "subnet_cidr" {
+  description = "Subnet CIDR Range"
+  type        = string
+  default     = "10.10.0.0/24"
 }

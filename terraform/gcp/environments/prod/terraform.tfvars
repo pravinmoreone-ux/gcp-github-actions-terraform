@@ -1,0 +1,5 @@
+environment  = "prod"
+network_name = "prod-vpc"
+subnet_cidr  = "10.30.0.0/24"
+region       = "us-east1"
+zone         = "us-east1-b"

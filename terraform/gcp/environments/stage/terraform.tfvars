@@ -1,0 +1,5 @@
+environment  = "stage"
+network_name = "stage-vpc"
+subnet_cidr  = "10.20.0.0/24"
+region       = "us-east1"
+zone         = "us-east1-b"
