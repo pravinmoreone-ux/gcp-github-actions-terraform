@@ -1,0 +1,11 @@
+# Control A: Separation of Duties (SOC 2 CC8.1, ISO A.8.32)
+# Changes to infrastructure or workflows must be approved by the designated team.
+
+# Global fallback
+* @pravinmoreone-ux
+
+# Mandatory review for Terraform infrastructure
+/terraform/ @pravinmoreone-ux
+
+# Mandatory review for CI/CD pipeline workflows
+/.github/workflows/ @pravinmoreone-ux
