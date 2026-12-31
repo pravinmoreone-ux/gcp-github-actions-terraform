@@ -35,31 +35,12 @@ jobs:
   deploy-dev:
     name: "1. Deploy -> DEV"
     if: github.event_name == 'push' || github.event.inputs.target_env == 'dev'
-    environment: dev
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.0"
-
-      - name: Terraform Init
-        run: terraform init -backend-config=environments/dev/backend.tfvars -reconfigure
-
-      - name: Terraform Apply DEV
-        run: terraform apply -auto-approve -var-file=environments/dev/terraform.tfvars
+    uses: pravinmoreone-ux/central-compliance-pipeline/.github/workflows/reusable-terraform-cd.yml@main
+    with:
+      environment: dev
+      working-directory: "terraform/gcp"
+      terraform-version: "1.9.0"
+    secrets: inherit
 
   # ============================================================================
   # 2. Deploy to STAGE (Gated by 'stage' Environment Protection)
@@ -68,31 +49,12 @@ jobs:
     name: "2. Deploy -> STAGE"
     needs: deploy-dev
     if: always() && (needs.deploy-dev.result == 'success' || github.event.inputs.target_env == 'stage')
-    environment: stage
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.0"
-
-      - name: Terraform Init
-        run: terraform init -backend-config=environments/stage/backend.tfvars -reconfigure
-
-      - name: Terraform Apply STAGE
-        run: terraform apply -auto-approve -var-file=environments/stage/terraform.tfvars
+    uses: pravinmoreone-ux/central-compliance-pipeline/.github/workflows/reusable-terraform-cd.yml@main
+    with:
+      environment: stage
+      working-directory: "terraform/gcp"
+      terraform-version: "1.9.0"
+    secrets: inherit
 
   # ============================================================================
   # 3. Deploy to PROD (Gated by 'prod' Environment Protection)
@@ -101,28 +63,9 @@ jobs:
     name: "3. Deploy -> PROD"
     needs: deploy-stage
     if: always() && (needs.deploy-stage.result == 'success' || github.event.inputs.target_env == 'prod')
-    environment: prod
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/gcp
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Authenticate to GCP (OIDC)
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.0"
-
-      - name: Terraform Init
-        run: terraform init -backend-config=environments/prod/backend.tfvars -reconfigure
-
-      - name: Terraform Apply PROD
-        run: terraform apply -auto-approve -var-file=environments/prod/terraform.tfvars
+    uses: pravinmoreone-ux/central-compliance-pipeline/.github/workflows/reusable-terraform-cd.yml@main
+    with:
+      environment: prod
+      working-directory: "terraform/gcp"
+      terraform-version: "1.9.0"
+    secrets: inherit
