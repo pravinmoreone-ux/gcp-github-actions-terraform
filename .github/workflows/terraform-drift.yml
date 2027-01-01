@@ -1,0 +1,101 @@
+name: "IaC Scheduled Drift Detection"
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # Daily at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  drift-gcp:
+    name: "GCP Drift Check (${{ matrix.env }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, stage, prod]
+    defaults:
+      run:
+        working-directory: terraform/gcp
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform Init
+        run: terraform init -input=false -backend-config=environments/${{ matrix.env }}/backend.tfvars -reconfigure
+
+      - name: Detect Drift (GCP ${{ matrix.env }})
+        run: |
+          set +e
+          terraform plan -input=false -detailed-exitcode -no-color -var-file=environments/${{ matrix.env }}/terraform.tfvars
+          EXIT_CODE=$?
+          set -e
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "No drift detected in GCP ${{ matrix.env }}."
+          elif [ $EXIT_CODE -eq 2 ]; then
+            echo "::error::Infrastructure drift detected in GCP ${{ matrix.env }}! Manual console changes may exist."
+            exit 2
+          else
+            echo "::error::Terraform plan failed in GCP ${{ matrix.env }} with exit code $EXIT_CODE."
+            exit $EXIT_CODE
+          fi
+
+  drift-azure:
+    name: "Azure Drift Check"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/azure
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform Init
+        run: terraform init -backend=false # Switch to 'terraform init' after enabling remote backend.tf
+
+      - name: Detect Drift (Azure)
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: "true"
+        run: |
+          set +e
+          terraform plan -input=false -detailed-exitcode -no-color
+          EXIT_CODE=$?
+          set -e
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "No drift detected in Azure."
+          elif [ $EXIT_CODE -eq 2 ]; then
+            echo "::error::Infrastructure drift detected in Azure! Manual portal changes may exist."
+            exit 2
+          else
+            echo "::error::Terraform plan failed in Azure with exit code $EXIT_CODE."
+            exit $EXIT_CODE
+          fi

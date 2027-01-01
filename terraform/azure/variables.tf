@@ -21,3 +21,9 @@ variable "subnet_name" {
   type        = string
   default     = "snet-devsecops"
 }
+
+variable "alert_email" {
+  description = "Optional email address for Azure Monitor security alerts"
+  type        = string
+  default     = ""
+}

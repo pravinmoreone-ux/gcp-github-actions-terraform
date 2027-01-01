@@ -63,3 +63,56 @@ resource "google_storage_bucket_iam_member" "sink_writer" {
   role   = "roles/storage.objectCreator"
   member = google_logging_project_sink.audit_sink.writer_identity
 }
+
+# ==============================================================================
+# Control G: Automated Security Alerting (SOC 2 CC7.2, ISO A.8.16)
+# ==============================================================================
+resource "google_monitoring_notification_channel" "security_email" {
+  count        = var.alert_email != "" ? 1 : 0
+  display_name = "SecOps Alert Email"
+  type         = "email"
+
+  labels = {
+    email_address = var.alert_email
+  }
+}
+
+resource "google_monitoring_alert_policy" "iam_policy_changes" {
+  display_name = "Security Alert - IAM Policy Modified"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "SetIamPolicy Audit Log Match"
+    condition_matched_log {
+      filter = "protoPayload.methodName=\"SetIamPolicy\""
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+  }
+
+  notification_channels = var.alert_email != "" ? [google_monitoring_notification_channel.security_email[0].id] : []
+}
+
+resource "google_monitoring_alert_policy" "firewall_changes" {
+  display_name = "Security Alert - Firewall Rule Modified"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "VPC Firewall Change Audit Log Match"
+    condition_matched_log {
+      filter = "protoPayload.methodName=~\"compute\\\\.firewalls\\\\.(insert|patch|update|delete)\""
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+  }
+
+  notification_channels = var.alert_email != "" ? [google_monitoring_notification_channel.security_email[0].id] : []
+}

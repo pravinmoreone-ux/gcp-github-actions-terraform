@@ -8,3 +8,9 @@ variable "region" {
   type        = string
   default     = "us-east1"
 }
+
+variable "alert_email" {
+  description = "Optional email address for Cloud Monitoring security alerts"
+  type        = string
+  default     = ""
+}

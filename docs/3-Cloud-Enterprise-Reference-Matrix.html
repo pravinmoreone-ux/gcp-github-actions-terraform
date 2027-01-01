@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Multi-Cloud Reference Matrix: AWS, Azure & GCP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  
+  :root {
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --aws: #ff9900;
+    --azure: #0089d6;
+    --gcp: #4285f4;
+    --bg-light: #f8fafc;
+    --border: #e2e8f0;
+    --text: #334155;
+    --heading: #0f172a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background-color: #ffffff;
+    line-height: 1.5;
+    padding: 30px;
+  }
+
+  .header {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    color: var(--heading);
+    font-weight: 700;
+  }
+
+  .header .badge {
+    background: #eff6ff;
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .print-btn {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    background: #f1f5f9;
+    color: var(--heading);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  tr:nth-child(even) { background-color: var(--bg-light); }
+
+  .badge-aws { color: #d97706; font-weight: 600; }
+  .badge-azure { color: #0284c7; font-weight: 600; }
+  .badge-gcp { color: #2563eb; font-weight: 600; }
+
+  .section-title {
+    font-size: 18px;
+    color: var(--heading);
+    font-weight: 700;
+    margin: 30px 0 15px 0;
+    border-left: 4px solid var(--accent);
+    padding-left: 10px;
+  }
+
+  .pillar-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+
+  .pillar-card h3 {
+    font-size: 15px;
+    color: var(--heading);
+    margin-bottom: 8px;
+  }
+
+  .interview-box {
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    padding: 12px 15px;
+    font-style: italic;
+    font-size: 12.5px;
+    margin-top: 10px;
+    color: #1e293b;
+  }
+
+  @media print {
+    body { padding: 0; font-size: 11px; }
+    .print-btn { display: none; }
+    .header { margin-bottom: 15px; padding-bottom: 10px; }
+    table { font-size: 11px; }
+    th, td { padding: 8px 10px; }
+    .pillar-card { padding: 12px; margin-bottom: 12px; }
+    @page { margin: 1.5cm; size: A4 portrait; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Quick Reference: 3-Cloud Service Matrix</h1>
+    <p style="color: #64748b; font-size: 13px; margin-top: 4px;">AWS vs. Azure vs. Google Cloud Platform (GCP) Enterprise Architecture</p>
+  </div>
+  <div>
+    <button class="print-btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 4%;">#</th>
+      <th style="width: 18%;">Domain / Capability</th>
+      <th style="width: 26%;">Amazon Web Services (AWS)</th>
+      <th style="width: 26%;">Microsoft Azure</th>
+      <th style="width: 26%;">Google Cloud Platform (GCP)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1</strong></td>
+      <td><strong>Networking & IPsec VPN Tunnels</strong></td>
+      <td><span class="badge-aws">AWS</span> VPC, Transit Gateway, Site-to-Site IPsec VPN (IKEv2), Direct Connect, PrivateLink</td>
+      <td><span class="badge-azure">Azure</span> VNet, Virtual WAN, VPN Gateway (IPsec/IKEv2), ExpressRoute, Private Endpoints</td>
+      <td><span class="badge-gcp">GCP</span> Global VPC, Cloud Router (BGP), Cloud HA VPN (99.99% SLA), Cloud Interconnect, Private Service Connect</td>
+    </tr>
+    <tr>
+      <td><strong>2</strong></td>
+      <td><strong>SIEM Tool Integration</strong></td>
+      <td><span class="badge-aws">AWS</span> CloudTrail, GuardDuty, VPC Flow Logs ➔ S3 / Kinesis Firehose ➔ Splunk / QRadar / Datadog</td>
+      <td><span class="badge-azure">Azure</span> Microsoft Sentinel, Event Hubs, Log Analytics Workspace, Diagnostic Settings</td>
+      <td><span class="badge-gcp">GCP</span> Google Cloud Chronicle, Cloud Logging Sink ➔ Pub/Sub / GCS ➔ Splunk / QRadar</td>
+    </tr>
+    <tr>
+      <td><strong>3</strong></td>
+      <td><strong>CNAPP & Cloud Security</strong></td>
+      <td><span class="badge-aws">AWS</span> Security Hub, GuardDuty, Agentless Wiz / Prisma Cloud, CrowdStrike Falcon DaemonSet</td>
+      <td><span class="badge-azure">Azure</span> Microsoft Defender for Cloud, Entra ID Permissions, Wiz, CrowdStrike Falcon Agent</td>
+      <td><span class="badge-gcp">GCP</span> Security Command Center (SCC) Premium, Container Threat Detection, Wiz, CrowdStrike</td>
+    </tr>
+    <tr>
+      <td><strong>4</strong></td>
+      <td><strong>AI Models & GPU Provisioning</strong></td>
+      <td><span class="badge-aws">AWS</span> Amazon SageMaker, Bedrock, EC2 GPU (<code style="background:#e2e8f0;padding:2px 4px;border-radius:3px;">g5.xlarge</code>, <code style="background:#e2e8f0;padding:2px 4px;border-radius:3px;">p4de.24xlarge</code> NVIDIA A100/H100)</td>
+      <td><span class="badge-azure">Azure</span> Azure OpenAI Service, Azure ML, VM GPU (<code style="background:#e2e8f0;padding:2px 4px;border-radius:3px;">NCasT4_v3</code>, <code style="background:#e2e8f0;padding:2px 4px;border-radius:3px;">ND96isr_H100_v5</code> NVIDIA H100)</td>
+      <td><span class="badge-gcp">GCP</span> Vertex AI, Compute Engine GPU (<code style="background:#e2e8f0;padding:2px 4px;border-radius:3px;">a2-highgpu</code> NVIDIA A100 / H100, Cloud TPU v4/v5e)</td>
+    </tr>
+    <tr>
+      <td><strong>5</strong></td>
+      <td><strong>Multi-Tenant SaaS Architecture</strong></td>
+      <td><span class="badge-aws">AWS</span> Account-per-tenant (AWS Organizations), EKS Namespace isolation, DynamoDB Tenant Key RLS</td>
+      <td><span class="badge-azure">Azure</span> Subscription/RG-per-tenant, AKS Namespace with Calico, Azure SQL Elastic Pools</td>
+      <td><span class="badge-gcp">GCP</span> Project-per-tenant, GKE Namespace NetworkPolicy, Cloud Spanner / PostgreSQL Row-Level Security</td>
+    </tr>
+    <tr>
+      <td><strong>6</strong></td>
+      <td><strong>Compliance Frameworks</strong></td>
+      <td><span class="badge-aws">AWS</span> SOC 2 Type II, ISO 27001, GDPR, HIPAA, PCI-DSS via AWS Audit Manager & GuardDuty</td>
+      <td><span class="badge-azure">Azure</span> Microsoft Purview, Azure Policy Regulatory Compliance (ISO 27001, GDPR, NIST 800-53)</td>
+      <td><span class="badge-gcp">GCP</span> Cloud Compliance Center, Cloud DLP (PII Masking), Org Policies (EU Data Residency)</td>
+    </tr>
+    <tr>
+      <td><strong>7</strong></td>
+      <td><strong>FinOps & Cost Optimization</strong></td>
+      <td><span class="badge-aws">AWS</span> Cost Explorer, Compute Optimizer, 3-Yr Savings Plans, Spot EC2, Infracost CI/CD Gating</td>
+      <td><span class="badge-azure">Azure</span> Cost Management & Billing, Azure Advisor, Reserved VM Instances (RIs), Infracost</td>
+      <td><span class="badge-gcp">GCP</span> Cloud Cost Management, Committed Use Discounts (CUDs), Preemptible VMs, Infracost</td>
+    </tr>
+    <tr>
+      <td><strong>8</strong></td>
+      <td><strong>Kubernetes (K8s) Engines</strong></td>
+      <td><span class="badge-aws">AWS</span> Amazon EKS (with Managed Node Groups, Karpenter Autoscaler, AWS IAM OIDC Roles)</td>
+      <td><span class="badge-azure">Azure</span> Azure Kubernetes Service (AKS) with Entra ID Workload Identity, KEDA Autoscaling</td>
+      <td><span class="badge-gcp">GCP</span> Google Kubernetes Engine (GKE) (Autopilot or Standard), Workload Identity, Shielded COS</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-title">Core Interview Responses (60-Second Elevators)</h2>
+
+<div class="pillar-card">
+  <h3>1. Cloud Networking & Tunnel Creation</h3>
+  <div class="interview-box">
+    "In production, I design hub-and-spoke topologies with AWS Transit Gateway, Azure Virtual WAN, and GCP Global VPCs. For hybrid connectivity, I deploy High Availability (HA) IPsec VPN tunnels with dual interfaces and BGP dynamic routing over IKEv2 with AES-256 encryption, paired with default-deny firewall and NSG policies."
+  </div>
+</div>
+
+<div class="pillar-card">
+  <h3>2. SIEM & Log Streaming Integration</h3>
+  <div class="interview-box">
+    "I integrate cloud accounts with Splunk, QRadar, and Microsoft Sentinel via decoupled pipelines: GCP Cloud Logging sinks to Pub/Sub, AWS CloudTrail to Kinesis Firehose, and Azure Activity Logs to Event Hubs, streaming via mutual TLS (mTLS) HTTP Event Collectors (HEC)."
+  </div>
+</div>
+
+<div class="pillar-card">
+  <h3>3. CNAPP & Cloud Security Posture (Wiz, CrowdStrike)</h3>
+  <div class="interview-box">
+    "We use agentless CNAPP connectors (Wiz / Prisma Cloud) via read-only cross-account IAM roles for continuous CSPM and CIEM scanning to discover toxic combinations (e.g. public workloads with admin privileges). In container clusters, we deploy CrowdStrike Falcon DaemonSets with eBPF for runtime threat detection."
+  </div>
+</div>
+
+<div class="pillar-card">
+  <h3>4. AI Model Serving & GPU Provisioning</h3>
+  <div class="interview-box">
+    "For foundational AI models, we provision private API endpoints via Azure OpenAI and Vertex AI. For custom fine-tuning and high-throughput inference, we provision NVIDIA A100/H100 GPU node pools on GKE/EKS using Deep Learning images with CUDA drivers, serving models via vLLM with KEDA queue autoscaling."
+  </div>
+</div>
+
+<div class="pillar-card">
+  <h3>5. FinOps & Cost Governance</h3>
+  <div class="interview-box">
+    "We shift FinOps left by embedding Infracost into GitHub Actions PRs, rightsizing overprovisioned VMs with Cloud Compute Optimizer, deploying Spot instances for non-production Kubernetes node pools, and covering steady-state production compute with 3-year Committed Use Discounts."
+  </div>
+</div>
+
+<div class="pillar-card">
+  <h3>6. SOC 2 Type II, ISO 27001 & GDPR Compliance</h3>
+  <div class="interview-box">
+    "We enforce GDPR data residency using Organization Policies restricting resources to EU regions. For SOC 2 and ISO 27001, we automate evidence collection through protected branches, required peer reviews (CODEOWNERS), Gitleaks and Checkov SAST gating in CI, and 365-day retention-locked audit log sinks."
+  </div>
+</div>
+
+</body>
+</html>
